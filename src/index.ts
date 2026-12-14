@@ -39,7 +39,12 @@ const io = new Server(server, {
 });
 
 io.engine.on("connection_error", (err) => {
-  console.log("🚨 ENGINE ERROR:", err);
+  // console.log("🚨 ENGINE ERROR:", err);
+   console.log({
+   code: err.code,
+   message: err.message,
+   url: err.req.url,
+ });
 });
 
 app.set("io", io);
