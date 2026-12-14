@@ -40,11 +40,11 @@ const io = new Server(server, {
 
 io.engine.on("connection_error", (err) => {
   // console.log("🚨 ENGINE ERROR:", err);
-   console.log({
-   code: err.code,
-   message: err.message,
-   url: err.req.url,
- });
+  console.log({
+    code: err.code,
+    message: err.message,
+    url: err.req.url,
+  });
 });
 
 app.set("io", io);
@@ -82,12 +82,56 @@ io.use(async (socket: AuthenticatedSocket, next) => {
   }
 });
 
+const userSocketMap = new Map<string, string>();
+
 io.on("connection", (socket: AuthenticatedSocket) => {
-  console.log("✅ User connected:", socket.user?._id, socket.id);
+
+  const userId = String(socket.user?._id);
+
+  console.log("✅ User connected:", userId, socket.id);
+
+
+  // Remove old socket connection for same user
+  const existingSocketId = userSocketMap.get(userId);
+
+  if (existingSocketId && existingSocketId !== socket.id) {
+
+    const existingSocket =
+      io.sockets.sockets.get(existingSocketId);
+
+    if (existingSocket) {
+      console.log(
+        "⚠️ Disconnecting old socket:",
+        existingSocketId
+      );
+
+      existingSocket.disconnect(true);
+    }
+  }
+
+
+  // Store latest socket
+  userSocketMap.set(userId, socket.id);
+
+
 
   socket.on("disconnect", (reason) => {
-    console.log("❌ DISCONNECT REASON:", reason);
+
+    console.log(
+      "❌ DISCONNECT:",
+      userId,
+      socket.id,
+      reason
+    );
+
+
+    // Remove only if this socket is still the active one
+    if (userSocketMap.get(userId) === socket.id) {
+      userSocketMap.delete(userId);
+    }
+
   });
+
 
   socket.on("error", (err) => {
     console.error("🚨 SOCKET ERROR:", err);
