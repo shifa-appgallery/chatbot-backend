@@ -116,15 +116,6 @@ io.on("connection", (socket: AuthenticatedSocket) => {
 
 
   socket.on("disconnect", (reason) => {
-
-    console.log(
-      "❌ DISCONNECT:",
-      userId,
-      socket.id,
-      reason
-    );
-
-
     // Remove only if this socket is still the active one
     if (userSocketMap.get(userId) === socket.id) {
       userSocketMap.delete(userId);
