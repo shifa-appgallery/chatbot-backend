@@ -82,44 +82,37 @@ io.use(async (socket: AuthenticatedSocket, next) => {
   }
 });
 
-const userSocketMap = new Map<string, string>();
+// const userSocketMap = new Map<string, string>();
 
 io.on("connection", (socket: AuthenticatedSocket) => {
 
-  const userId = String(socket.user?._id);
+  // const userId = String(socket.user?._id);
 
-  console.log("✅ User connected:", userId, socket.id);
-
-
-  // Remove old socket connection for same user
-  const existingSocketId = userSocketMap.get(userId);
-
-  if (existingSocketId && existingSocketId !== socket.id) {
-
-    const existingSocket =
-      io.sockets.sockets.get(existingSocketId);
-
-    if (existingSocket) {
-      console.log(
-        "⚠️ Disconnecting old socket:",
-        existingSocketId
-      );
-
-      existingSocket.disconnect(true);
-    }
-  }
+  // console.log("✅ User connected:", userId, socket.id);
 
 
-  // Store latest socket
-  userSocketMap.set(userId, socket.id);
+  // // Remove old socket connection for same user
+  // const existingSocketId = userSocketMap.get(userId);
 
+  // if (existingSocketId && existingSocketId !== socket.id) {
 
+  //   const existingSocket =
+  //     io.sockets.sockets.get(existingSocketId);
+
+  //   if (existingSocket) {
+  //     existingSocket.disconnect(true);
+  //   }
+  // }
+
+  // // Store latest socket
+  // userSocketMap.set(userId, socket.id);
 
   socket.on("disconnect", (reason) => {
+    console.log("DISCONNECT REASON:", reason);
     // Remove only if this socket is still the active one
-    if (userSocketMap.get(userId) === socket.id) {
-      userSocketMap.delete(userId);
-    }
+  //   if (userSocketMap.get(userId) === socket.id) {
+  //     userSocketMap.delete(userId);
+  //   }
 
   });
 
